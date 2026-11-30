@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+## [2.16.12] - 2026-11-30
+
+### Fixed
+
+- **A straight quote followed by a literal semicolon no longer makes a note read-only
+  (#343, #344).** Notes can export `"` plus a literal `;` as a single `&quot;`, so the
+  HTML's visible text lost the semicolon and stopped matching the NoteStore text. Link
+  restoration then refused the note, exact-ID reads reported `writable: false`, and an
+  HTML write could land but report unverified rich-link readback. The semicolon is now
+  recovered from the NoteStore text, and only when the whole reconciled text matches;
+  any other mismatch is still rejected. `update-note` and `append-to-note` verify the
+  write against that reconciled readback instead of the raw HTML.
+
+Contributed by @wsmartf (#344).
+
 ## [2.16.11] - 2026-11-21
 
 ### Documentation

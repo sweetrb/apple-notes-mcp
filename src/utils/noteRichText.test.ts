@@ -422,6 +422,31 @@ describe("Notes rich text", () => {
     const html = "<div>&quotwrapup&quot,&quotwrapup&quot,&quotwrapitup&quot,&quot</div>";
     expect(() => restoreNoteLinks(html, note)).not.toThrow();
   });
+  it("recovers a literal semicolon swallowed by &quot; and restores the following link", () => {
+    const text = 'Instructions: "Example"; next.';
+    const html = "<div>Instructions: &quotExample&quot; next.</div>";
+    const note = rich(text, text.indexOf("next."), "next.".length);
+    expect(restoreNoteLinks(html, note)).toBe(
+      `<div>Instructions: &quotExample"; <a href="${url}">next.</a></div>`
+    );
+  });
+  it("keeps the recovered semicolon outside a link that ends at its closing quote", () => {
+    const text = '"Example";; next.';
+    const html = "<div>&quotExample&quot;; next.</div>";
+    const note = rich(text, 0, '"Example"'.length);
+    expect(restoreNoteLinks(html, note)).toBe(
+      `<div><a href="${url}">&quotExample"</a>;; next.</div>`
+    );
+  });
+  it("preserves ordinary &quot; entities when the text already matches", () => {
+    const html = "<div>&quot;Example&quot; next.</div>";
+    expect(restoreNoteLinks(html, rich('"Example" next.', 0, 0))).toBe(html);
+  });
+  it("rejects an unrelated mismatch even when a quote can recover a semicolon", () => {
+    const html = "<div>&quotExample&quot; next.</div>";
+    const note = rich('"Example"; different.', 0, 0);
+    expect(() => restoreNoteLinks(html, note)).toThrow(/do not match/);
+  });
   it("still requires a trailing semicolon for &apos, which is not a legacy reference", () => {
     const text = "cats'r us";
     const note = rich(text, 0, 0);

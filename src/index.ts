@@ -2753,7 +2753,7 @@ registerTool(
       }
       if (
         !readback ||
-        comparableVisibleText(readback) !== comparableVisibleText(result.writtenBody)
+        comparableVisibleText(richReadback.content) !== comparableVisibleText(result.writtenBody)
       ) {
         return errorResponse(
           `The note accepted an update, but exact-ID readback visible text did not match. Do not retry automatically; inspect note ID ${id} in Notes.app.`
@@ -2943,7 +2943,10 @@ function guardedAppend(
       "The note accepted the write, but rich-link readback is not verified. Read the exact ID before retrying; do not repeat the write automatically."
     );
   }
-  if (!readback || comparableVisibleText(readback) !== comparableVisibleText(result.writtenBody)) {
+  if (
+    !readback ||
+    comparableVisibleText(richReadback.content) !== comparableVisibleText(result.writtenBody)
+  ) {
     return errorResponse(
       `The note accepted an append, but exact-ID readback visible text did not match. Do not retry automatically; inspect note ID ${id} in Notes.app.`
     );

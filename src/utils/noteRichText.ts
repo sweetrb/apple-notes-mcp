@@ -506,13 +506,47 @@ function visibleCharacters(html: string): Character[] {
   return chars;
 }
 
+/**
+ * Notes can export a quote followed by a literal semicolon as a single
+ * &quot; sequence. Use the stored text to resolve that ambiguity, and leave
+ * any other mismatch for the caller to reject.
+ */
+function reconcileQuoteSemicolons(html: string, chars: Character[], expected: string): string {
+  const parts: string[] = [];
+  let htmlOffset = 0;
+  let textOffset = 0;
+  for (let index = 0; index < chars.length; index++) {
+    const { value, start, end } = chars[index];
+    if (value !== expected[textOffset++]) return html;
+    if (value !== '"' || expected[textOffset] !== ";" || !/^&quot;$/i.test(html.slice(start, end)))
+      continue;
+
+    // The HTML tokenizer consumed at most one literal semicolon here.
+    let count = 0;
+    while (chars[index + 1 + count]?.value === ";") count++;
+    if (expected[textOffset + count] !== ";") continue;
+    parts.push(html.slice(htmlOffset, start), '";');
+    htmlOffset = end;
+    textOffset++;
+  }
+  if (!parts.length || textOffset !== expected.length) return html;
+  parts.push(html.slice(htmlOffset));
+  return parts.join("");
+}
+
 /** Reinsert URLs at their exact text positions, never by a global label match. */
 export function restoreNoteLinks(html: string, rich: RichNote): string {
   // AppleScript sometimes preserves some anchors; remove wrappers first to
   // avoid nested links. The database remains the source of their destinations.
-  const base = html.replace(/<\/?a\b[^>]*>/gi, "");
-  const chars = visibleCharacters(base);
-  if (chars.map((c) => c.value).join("") !== normalized(rich.text))
+  let base = html.replace(/<\/?a\b[^>]*>/gi, "");
+  let chars = visibleCharacters(base);
+  const expected = normalized(rich.text);
+  if (chars.map((c) => c.value).join("") !== expected) {
+    base = reconcileQuoteSemicolons(base, chars, expected);
+    // Re-tokenize so the quote and semicolon have separate source positions.
+    chars = visibleCharacters(base);
+  }
+  if (chars.map((c) => c.value).join("") !== expected)
     throw new Error("Notes HTML and rich text do not match; retry after sync");
   const positions: number[] = [];
   for (let i = 0; i < rich.text.length; i++)
