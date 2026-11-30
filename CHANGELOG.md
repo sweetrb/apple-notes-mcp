@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+## [2.16.13] - 2026-11-30
+
+### Fixed
+
+- **Installing with npm's `strict-allow-scripts` no longer fails with
+  `ESTRICTALLOWSCRIPTS` (#345).** The published package carried a `preinstall` script,
+  a contributor-only guard that refuses npm/yarn inside a git checkout, so
+  `npm install --strict-allow-scripts=true apple-notes-mcp` and an uncached
+  `npx -y apple-notes-mcp` under that setting (as the Codex plugin runs it) refused to
+  install. The package now has no install scripts at all: the unchanged pnpm-only guard
+  runs from `prepare`, which npm never executes for a registry install, and still
+  stops `npm install` in a clone before husky and the build.
+
+Reported by @wsmartf (#345).
+
 ## [2.16.12] - 2026-11-30
 
 ### Fixed
