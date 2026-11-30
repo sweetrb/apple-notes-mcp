@@ -56042,10 +56042,35 @@ function visibleCharacters(html) {
   }
   return chars;
 }
+function reconcileQuoteSemicolons(html, chars, expected) {
+  const parts = [];
+  let htmlOffset = 0;
+  let textOffset = 0;
+  for (let index = 0; index < chars.length; index++) {
+    const { value, start, end } = chars[index];
+    if (value !== expected[textOffset++]) return html;
+    if (value !== '"' || expected[textOffset] !== ";" || !/^&quot;$/i.test(html.slice(start, end)))
+      continue;
+    let count = 0;
+    while (chars[index + 1 + count]?.value === ";") count++;
+    if (expected[textOffset + count] !== ";") continue;
+    parts.push(html.slice(htmlOffset, start), '";');
+    htmlOffset = end;
+    textOffset++;
+  }
+  if (!parts.length || textOffset !== expected.length) return html;
+  parts.push(html.slice(htmlOffset));
+  return parts.join("");
+}
 function restoreNoteLinks(html, rich) {
-  const base = html.replace(/<\/?a\b[^>]*>/gi, "");
-  const chars = visibleCharacters(base);
-  if (chars.map((c) => c.value).join("") !== normalized(rich.text))
+  let base = html.replace(/<\/?a\b[^>]*>/gi, "");
+  let chars = visibleCharacters(base);
+  const expected = normalized(rich.text);
+  if (chars.map((c) => c.value).join("") !== expected) {
+    base = reconcileQuoteSemicolons(base, chars, expected);
+    chars = visibleCharacters(base);
+  }
+  if (chars.map((c) => c.value).join("") !== expected)
     throw new Error("Notes HTML and rich text do not match; retry after sync");
   const positions = [];
   for (let i = 0; i < rich.text.length; i++)
@@ -81461,7 +81486,7 @@ registerTool(
           "The note accepted the write, but rich-link readback is not verified. Read the exact ID before retrying; do not repeat the write automatically."
         );
       }
-      if (!readback || comparableVisibleText(readback) !== comparableVisibleText(result.writtenBody)) {
+      if (!readback || comparableVisibleText(richReadback.content) !== comparableVisibleText(result.writtenBody)) {
         return errorResponse(
           `The note accepted an update, but exact-ID readback visible text did not match. Do not retry automatically; inspect note ID ${id2} in Notes.app.`
         );
@@ -81590,7 +81615,7 @@ function guardedAppend({
       "The note accepted the write, but rich-link readback is not verified. Read the exact ID before retrying; do not repeat the write automatically."
     );
   }
-  if (!readback || comparableVisibleText(readback) !== comparableVisibleText(result.writtenBody)) {
+  if (!readback || comparableVisibleText(richReadback.content) !== comparableVisibleText(result.writtenBody)) {
     return errorResponse(
       `The note accepted an append, but exact-ID readback visible text did not match. Do not retry automatically; inspect note ID ${id2} in Notes.app.`
     );
