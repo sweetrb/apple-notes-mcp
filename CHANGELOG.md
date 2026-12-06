@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+## [2.16.14] - 2026-12-06
+
+### Security
+
+- **Floor `cross-spawn` at `>=7.1.2 <8`** (pnpm override) for GHSA-ghv9-86vm-4v8m
+  (critical), GHSA-m6qr-m48x-3xhh (high) and GHSA-w3gc-668g-rf8f (high), which affect
+  the previously resolved 7.0.6 and are patched in 7.1.1. Reached via
+  `@modelcontextprotocol/sdk` (runtime dependency) and `eslint` (dev). 7.1.2 cleared the
+  7-day `minimumReleaseAge` soak with no carve-out; the range stays below the 8.x major.
+
 ## [2.16.13] - 2026-11-30
 
 ### Fixed

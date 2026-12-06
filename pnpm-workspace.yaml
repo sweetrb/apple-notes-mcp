@@ -185,3 +185,12 @@ overrides:
   # vulnerable <= 6.16.0, fixed in 6.16.1 (published 2026-10-14T22:06Z, past the
   # 7-day soak). Floor raised from 6.16.0.
   qs: ">=6.16.1 <7"
+  # GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh (high) and
+  # GHSA-w3gc-668g-rf8f (high), all affecting cross-spawn 7.0.6 and patched in
+  # 7.1.1. The floor is 7.1.2 (published 2026-11-29; the 7-day minimumReleaseAge
+  # soak cleared 2026-12-06, no minimumReleaseAgeExclude carve-out). Reached via
+  # @modelcontextprotocol/sdk (runtime) and eslint (dev). Capped below 8.x (the
+  # current latest dist-tag): never cross the major the parents' ^7 ranges
+  # expect. Two-sided range, never an exact pin, for the reason recorded on
+  # fast-uri above.
+  cross-spawn: ">=7.1.2 <8"
