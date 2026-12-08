@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+## [2.16.15] - 2026-12-08
+
+### Security
+
+- **Raise the `minimatch` override floor to `>=11.0.10 <12`** (pnpm override, both the
+  `>=3.0.0 <4` and `>=10.0.0 <11` keys) for GHSA-3924-r96c-gp9w (low, proto key bypasses
+  cache-key weighting in the shared matcher cache), which affects 11.0.6 through 11.0.9.
+  Dev-only: reached via `eslint` and `@typescript-eslint/typescript-estree`; minimatch is
+  not in the shipped bundle, so `build/index.js` is byte-identical. 11.0.10 cleared the
+  7-day `minimumReleaseAge` soak with no carve-out; 11.0.11 has not, so the floor stops
+  at 11.0.10.
+
 ## [2.16.14] - 2026-12-06
 
 ### Security
