@@ -21,7 +21,7 @@ Beyond creating and editing notes, it manages folders and accounts, native tags,
 
 - [What is This?](#what-is-this) · [Setup on your Mac](#setup-on-your-mac) · [Requirements](#requirements) · [macOS compatibility](#macos-compatibility) · [Features](#features)
 - [Tool Reference](#tool-reference): [notes](#note-operations), [folders](#folder-operations), [accounts](#account-operations), [batch](#batch-operations), [export, attachments, and media](#export-operations), [diagnostics](#diagnostics), [native background operations](#native-background-operations), [private helper](#private-helper-opt-in-unsupported-apple-api)
-- [Usage Patterns](#usage-patterns) · [Installation choices and upgrades](#installation-choices-and-upgrades) · [Server settings](#server-settings) · [Full Disk Access](docs/FULL-DISK-ACCESS.md) · [Public native helper](#public-native-helper) · [Permission broker](#permission-broker-opt-in)
+- [Usage Patterns](#usage-patterns) · [Installation choices and upgrades](#installation-choices-and-upgrades) · [Server settings](#server-settings) · [Calling the tools from scripts](#calling-the-tools-from-scripts-mcporter) · [Full Disk Access](docs/FULL-DISK-ACCESS.md) · [Public native helper](#public-native-helper) · [Permission broker](#permission-broker-opt-in)
 - [Security and Privacy](#security-and-privacy) · [Known Limitations](#known-limitations) · [Troubleshooting](#troubleshooting) · [Recurring macOS permission prompts](#recurring-macos-permission-prompts) · [Development](#development)
 
 ## What is This?
@@ -3245,6 +3245,47 @@ These optional settings control server behavior. They do not replace the [macOS 
 | `APPLE_NOTES_MCP_ALLOW_PRIVATE_CONTENT_PATHS` | unset | Set to `1` to let `create-note` read a [`contentPath`](#create-note), [`add-attachment`](#add-attachment) and [`create-note-with-attachment`](#create-note-with-attachment) attach a `path`, [`analyze-svg`](#analyze-svg) read a `path`, and the Markdown template tools read a `templateFile`, inside a hidden directory or file (such as `~/.config`) or `~/Library` outside iCloud Drive and `~/Library/CloudStorage`. Off by default because those places hold keys, tokens and app data. |
 | `APPLE_NOTES_MCP_ALLOW_PRIVATE_SAVE_PATHS` | unset | Set to `1` to let `save-attachment`, `export-attachments`, `export-paper-image` and the Markdown/HTML exports write a hidden file or anywhere inside a hidden directory (such as `~/.zshenv`, `.env`, `~/.ssh`, `.git/hooks` or `.claude`, at any depth), or in `~/Library` outside iCloud Drive and `~/Library/CloudStorage` (such as `~/Library/LaunchAgents`). Off by default because those places hold shell startup files, credentials and auto-run agents, so an attachment from a shared note must not land there. |
 | `DEBUG` / `VERBOSE` | unset | Set either to enable verbose diagnostic logging to stderr. |
+
+## Calling the tools from scripts (MCPorter)
+
+This package does not ship its own command-line interface to its tools ([#353](https://github.com/sweetrb/apple-notes-mcp/issues/353)). To call them from shell scripts or agent workflows, use [MCPorter](https://github.com/openclaw/mcporter), a general-purpose MCP client CLI. MCPorter launches this server over stdio, so every call goes through the same tool schemas, handlers and write guards an MCP client uses, including the `expectedContentHash` revision checks and the protections for rich notes.
+
+Register the server once in MCPorter's home config, `~/.mcporter/mcporter.json`. MCPorter also imports servers you have already registered in Claude Code, Claude Desktop, Codex and other clients, so you may be able to skip this step.
+
+```json
+{
+  "mcpServers": {
+    "apple-notes": {
+      "command": "npx",
+      "args": ["-y", "apple-notes-mcp@latest"]
+    }
+  }
+}
+```
+
+Then list the tools and call them. `--output json` gives machine-readable results:
+
+```bash
+# Every tool's signature and parameters
+npx mcporter list apple-notes
+
+# Search, then read a note as Markdown
+npx mcporter call apple-notes.search-notes query="meeting notes" --output json
+npx mcporter call apple-notes.get-note-markdown id="<note id>" --output json
+
+# Guarded edit: read the note's contentHash, then write against it
+npx mcporter call apple-notes.get-note-content id="<note id>" --output json
+npx mcporter call apple-notes.update-note id="<note id>" expectedContentHash="<contentHash>" newContent=@new-body.txt --output json
+```
+
+If the note changed after the read, `update-note` refuses the write with a `revision_conflict` error and the command exits non-zero. `key=@path` reads an argument from a file; `--args -` reads a JSON object of arguments from stdin. See MCPorter's [call syntax](https://github.com/openclaw/mcporter/blob/main/docs/call-syntax.md) for the other forms.
+
+Before you script against it:
+
+- **macOS permissions follow the process that runs the command.** Run from a terminal, macOS asks that terminal app for Notes Automation and Full Disk Access, not your MCP client. Answer those prompts interactively once, from the app you will script from. Do not make the first run an unattended job (cron, launchd, CI): nobody can answer the prompt there, and an unanswered Automation prompt can stall Notes Apple events for every client. See [Recurring macOS permission prompts](#recurring-macos-permission-prompts).
+- **With the [permission broker](#permission-broker-opt-in) installed and answering, the server MCPorter launches relays to it** like any other client. Your scripts then run under the broker's grants, and the broker's trust trade-off applies to them too.
+- **Each `mcporter call` starts a fresh server.** That is fine for occasional calls. For loops over many notes, use MCPorter's TypeScript runtime or its keep-alive daemon to reuse one connection.
+- **There is no approval step.** An MCP client can ask you before each write; a script runs the write directly. The revision checks and delete guards still apply, but nothing asks first.
 
 ## Separate direct CLI setup
 
