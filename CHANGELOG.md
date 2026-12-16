@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [2.16.16] - 2026-12-16
+
+### Security
+
+- **Raised the `semver` override floor to `>=7.8.6 <8`** (GHSA-rfgr-cjwv-66j6, moderate: ReDoS in range parsing). Dev-only, reached via `@vitest/coverage-v8` -> `istanbul-lib-report` -> `make-dir`; not in the shipped bundle.
+
 ## [2.16.15] - 2026-12-08
 
 ### Security
