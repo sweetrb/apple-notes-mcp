@@ -22,13 +22,14 @@ function htmlToText(html: string): string {
 }
 
 /**
- * A hashtag token: `#` followed by a run of letters/digits/underscores that
- * contains at least one letter. This matches Apple Notes' own rule — a purely
+ * A hashtag token contains at least one letter. Combining marks can follow
+ * letters, and digits or underscores can appear before, between or after
+ * those letters. This matches Apple Notes' own rule — a purely
  * numeric token like `#123` is NOT treated as a tag. The token must not be
  * preceded by a word character, so `foo#bar` and URL fragments like
  * `page.html#section` (preceded by a letter) are ignored.
  */
-const HASHTAG_RE = /(?<![\p{L}\p{N}_])#([\p{L}\p{N}_]*\p{L}[\p{L}\p{N}_]*)/gu;
+const HASHTAG_RE = /(?<![\p{L}\p{M}\p{N}_])#([\p{N}_]*(?:\p{L}\p{M}*[\p{N}_]*)+)/gu;
 
 /**
  * Extract inline `#hashtag` tokens from a note body (HTML or plain text).
@@ -44,7 +45,7 @@ const HASHTAG_RE = /(?<![\p{L}\p{N}_])#([\p{L}\p{N}_]*\p{L}[\p{L}\p{N}_]*)/gu;
 export function parseHashtags(body: string | null | undefined): string[] {
   if (!body) return [];
 
-  const text = htmlToText(body);
+  const text = htmlToText(body).normalize("NFC");
   const seen = new Set<string>();
   const result: string[] = [];
 

@@ -63040,10 +63040,10 @@ function detectChecklistAttempt(content) {
 function htmlToText(html) {
   return html.replace(/<[^>]*>/g, " ").replace(/&#x?[0-9a-f]+;/gi, " ").replace(/&[a-z]+;/gi, " ");
 }
-var HASHTAG_RE = new RegExp("(?<![\\p{L}\\p{N}_])#([\\p{L}\\p{N}_]*\\p{L}[\\p{L}\\p{N}_]*)", "gu");
+var HASHTAG_RE = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])#([\\p{N}_]*(?:\\p{L}\\p{M}*[\\p{N}_]*)+)", "gu");
 function parseHashtags(body) {
   if (!body) return [];
-  const text2 = htmlToText(body);
+  const text2 = htmlToText(body).normalize("NFC");
   const seen = /* @__PURE__ */ new Set();
   const result = [];
   for (const match of text2.matchAll(HASHTAG_RE)) {
