@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+## [2.16.17] - 2026-12-16
+
+### Fixed
+
+- `get-note-content` now keeps combining accents in inline hashtags. Pasting
+  `#caféine` with a separate accent no longer adds a truncated `cafe` tag.
+
 ## [2.16.16] - 2026-12-16
 
 ### Security

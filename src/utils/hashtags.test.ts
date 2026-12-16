@@ -54,4 +54,22 @@ describe("parseHashtags", () => {
   it("supports unicode letters in tags", () => {
     expect(parseHashtags("café trip #café")).toEqual(["café"]);
   });
+
+  describe("canonical hashtags", () => {
+    it("returns one NFC tag for decomposed and precomposed accents", () => {
+      expect(parseHashtags("<div>#cafe\u0301ine #caféine</div>")).toEqual(["caféine"]);
+    });
+
+    it("keeps first-seen casing and marks that do not compose", () => {
+      expect(parseHashtags("#Cafe\u0301 #CAFÉ #q\u0301a #Q\u0301A")).toEqual(["Café", "q\u0301a"]);
+    });
+
+    it("ignores a hash immediately after a combining mark", () => {
+      expect(parseHashtags("wordq\u0301#fragment #ok")).toEqual(["ok"]);
+    });
+
+    it("requires a letter and only accepts marks attached to letters", () => {
+      expect(parseHashtags("#123 #_ #\u0301abc #1\u0301a #_\u0301a #4you")).toEqual(["4you"]);
+    });
+  });
 });
