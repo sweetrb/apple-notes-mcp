@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "apple-notes",
-      "version": "2.16.17",
+      "version": "2.16.18",
       "source": {
         "source": "local",
         "path": "./codex"

@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [2.16.18] - 2026-12-23
+
+### Security
+
+- **Raised the `hono` override floor to `>=4.13.26 <5`** (GHSA-fchq-xxfc-3c5m, low: AWS Lambda adapters did not check the `Host` header). Reached via `@modelcontextprotocol/sdk`; this stdio server does not ship the affected adapters.
+
 ## [2.16.17] - 2026-12-16
 
 ### Fixed
