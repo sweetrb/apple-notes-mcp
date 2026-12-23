@@ -166,7 +166,9 @@ overrides:
   # GHSA-3gg2-335m-rxc6 (low, css helper HTML injection). The lockfile had
   # settled on 4.13.14 under the old caret floor. Same reachability as above --
   # not in the shipped bundle. Two-sided per-major range, never an exact pin.
-  hono: ">=4.13.16 <5"
+  # 2026-12-23: GHSA-fchq-xxfc-3c5m (low), fixed in 4.13.26 (published 2026-12-12,
+  # past the 7-day soak). Raised >=4.13.16 -> >=4.13.26.
+  hono: ">=4.13.26 <5"
   # GHSA-5p4m-2wfm-xmqj (high): quadratic CPU consumption resolving !!omap,
   # fixed in 4.3.1 — the CVE-2026-59870 fix was never backported to the 3.x line.
   # Reached as eslint -> js-yaml, so development scope, and absent from the
