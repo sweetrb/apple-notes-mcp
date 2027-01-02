@@ -39,9 +39,10 @@ overrides:
   # 2026-12-08: floor raised to 11.0.10 for GHSA-3924-r96c-gp9w; 11.0.11
   # (published 2026-12-07) is still inside the soak.
   # 2026-12-31: >=11.0.22 is the newest floor past the soak; 11.0.25 is still due.
-  "minimatch@>=3.0.0 <4": ">=11.0.23 <12"
-  "minimatch@>=10.0.0 <11": ">=11.0.23 <12"
-  "minimatch@>=11.0.0 <12": ">=11.0.23 <12"
+  # 2027-01-02: floor raised to 11.0.25 (GHSA-p9q2-3w37-w9wr), past the 7-day soak.
+  "minimatch@>=3.0.0 <4": ">=11.0.25 <12"
+  "minimatch@>=10.0.0 <11": ">=11.0.25 <12"
+  "minimatch@>=11.0.0 <12": ">=11.0.25 <12"
   # GHSA-rfgr-cjwv-66j6 (moderate): node-semver ReDoS in range parsing, fixed in
   # 7.8.6 (published 2026-11-02, past the 7-day soak; no minimumReleaseAgeExclude).
   # Dev-only: reached via @vitest/coverage-v8 -> istanbul-lib-report -> make-dir;
